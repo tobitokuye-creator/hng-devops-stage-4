@@ -4,6 +4,23 @@
 # Stage 4 - HNG DevOps Intern Task
 
 set -e
+echo "🔧 Cleaning up existing VPCs and interfaces..."
+for ns in vpc1-pub vpc1-priv vpc2-pub vpc2-priv; do
+  ip netns del $ns 2>/dev/null || true
+done
+
+for br in br-vpc1 br-vpc2; do
+  ip link delete $br type bridge 2>/dev/null || true
+done
+
+for link in $(ip link show | grep veth | awk -F: '{print $2}' | awk '{$1=$1};1'); do
+  ip link delete $link 2>/dev/null || true
+done
+
+echo "✅ Cleanup complete."
+
+
+# ===============================
 
 echo "🚀 Creating Virtual Private Clouds (VPC1 and VPC2)..."
 
